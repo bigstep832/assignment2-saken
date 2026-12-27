@@ -1,0 +1,17 @@
+{
+  "name": "assignment2-saken",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Assignment 2: Events REST API with Express 5",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0"
+  }
+}
