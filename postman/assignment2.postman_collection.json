@@ -1,0 +1,364 @@
+{
+  "info": {
+    "name": "Assignment 2 - Events API (Express 5)",
+    "description": "Zhadiger Saken, group 2538, variant 5. Run in order to create, update and delete a test record.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "eventId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "GET API info",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Correct variant\", () => pm.expect(pm.response.json().data.variant).to.eql(5));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET all events",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/events"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Count matches array length\", () => pm.expect(pm.response.json().count).to.eql(pm.response.json().data.length));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET filter by city",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/events?city=aStAnA"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Case-insensitive city filter\", () => { const { data } = pm.response.json(); pm.expect(data).not.to.be.empty; pm.expect(data.every(e => e.city.toLowerCase() === \"astana\")).to.be.true; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST create event",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/events",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"API Test Event\",\n  \"city\": \"Astana\",\n  \"date\": \"2027-04-15\",\n  \"capacity\": 45\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+              "if (pm.response.code === 201) pm.collectionVariables.set(\"eventId\", pm.response.json().data.id);",
+              "pm.test(\"Location header is present\", () => pm.expect(pm.response.headers.get(\"Location\")).to.eql(\"/api/events/\" + pm.response.json().data.id));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET event by ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/events/{{eventId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Correct ID\", () => pm.expect(pm.response.json().data.id).to.eql(pm.collectionVariables.get(\"eventId\")));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "PUT replace event",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/events/{{eventId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Updated API Test Event\",\n  \"city\": \"Almaty\",\n  \"date\": \"2027-04-16\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Optional capacity removed\", () => pm.expect(pm.response.json().data).not.to.have.property(\"capacity\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "PATCH update event",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/events/{{eventId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"capacity\": 60\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Partial update\", () => { const e = pm.response.json().data; pm.expect(e.capacity).to.eql(60); pm.expect(e.city).to.eql(\"Almaty\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "DELETE event",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/events/{{eventId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 204\", () => pm.response.to.have.status(204));",
+              "pm.test(\"Empty response\", () => pm.expect(pm.response.text()).to.eql(\"\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "400 invalid JSON",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/events",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\":",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Invalid JSON error format\", () => pm.expect(pm.response.json().error).to.eql({ status: 400, message: \"Invalid JSON in request body\" }));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "400 validation error",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/events",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"\",\n  \"city\": 5,\n  \"date\": \"2027-02-30\",\n  \"capacity\": 0\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"All validation problems listed\", () => pm.expect(pm.response.json().error.details).to.have.length(4));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "404 record not found",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/events/00000000-0000-0000-0000-000000000000"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 404\", () => pm.response.to.have.status(404));",
+              "pm.test(\"Record error message\", () => pm.expect(pm.response.json().error.message).to.eql(\"Event not found\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "405 unsupported method",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/events"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 405\", () => pm.response.to.have.status(405));",
+              "pm.test(\"Allow header\", () => pm.expect(pm.response.headers.get(\"Allow\")).to.eql(\"GET, POST\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "404 unknown path",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/unknown"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 404\", () => pm.response.to.have.status(404));",
+              "pm.test(\"Route error message\", () => pm.expect(pm.response.json().error.message).to.eql(\"Route not found\"));"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.test(\"X-Request-Id is a UUID\", () => {",
+          "    const id = pm.response.headers.get(\"X-Request-Id\");",
+          "    pm.expect(id).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);",
+          "});"
+        ]
+      }
+    }
+  ]
+}
